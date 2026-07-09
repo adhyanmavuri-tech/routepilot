@@ -1,0 +1,11 @@
+node_modules/
+out/
+dist/
+release/
+data/*.dat
+data/*.csv
+data/dataset.json
+data/uk-caa/
+data/uk-caa-ontime.json
+*.log
+.DS_Store

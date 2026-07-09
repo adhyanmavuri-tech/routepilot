@@ -1,0 +1,36 @@
+appId: com.adhyanmavuri.msfsroutefinder
+productName: MSFS Route Finder
+copyright: Copyright © 2026 Adhyan Mavuri
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+  - node_modules/**/*
+
+extraResources:
+  - from: data/dataset.json
+    to: data/dataset.json
+  - from: data/uk-caa-ontime.json
+    to: data/uk-caa-ontime.json
+
+# regedit (used by node-simconnect for Windows registry lookups) ships static .wsf/.vbs helper
+# scripts it spawns via cscript.exe — those must exist as real files on disk, not inside the
+# asar virtual archive, since an external process can't read into asar.
+asarUnpack:
+  - node_modules/regedit/vbs/**
+
+win:
+  target: nsis
+  icon: build/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+icon: build/icon.png
