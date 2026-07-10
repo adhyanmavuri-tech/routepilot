@@ -1,12 +1,14 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { LIVE_PROVIDERS } from '../providerInfo'
-import type { AppSettings, LiveProviderId } from '../../../shared/types'
+import QuotaBar from '../components/QuotaBar'
+import type { ApiQuotaInfo, AppSettings, LiveProviderId } from '../../../shared/types'
 
 function LiveDataSettings(): JSX.Element {
   const [settings, setSettings] = useState<AppSettings | null>(null)
   const [apiKey, setApiKey] = useState('')
   const [provider, setProvider] = useState<LiveProviderId>('none')
   const [saved, setSaved] = useState(false)
+  const [quota, setQuota] = useState<ApiQuotaInfo | null>(null)
 
   useEffect(() => {
     window.api.settings.get().then((s: AppSettings) => {
@@ -14,6 +16,7 @@ function LiveDataSettings(): JSX.Element {
       setApiKey(s.apiKey)
       setProvider(s.liveProvider)
     })
+    window.api.routes.liveQuota().then(setQuota)
   }, [])
 
   const handleSubmit = async (event: FormEvent): Promise<void> => {
@@ -36,6 +39,20 @@ function LiveDataSettings(): JSX.Element {
         updated since 2014). Optionally connect a live flight-data provider with your own API key to
         see current airline/aircraft info on a route&apos;s detail page.
       </p>
+
+      {quota && quota.provider === provider && (
+        <div className="mb-6 border border-slate-800 rounded-md px-3 py-2">
+          <div className="flex items-center justify-between text-sm text-slate-300 mb-2">
+            <span>
+              {quota.remaining} of {quota.limit} API units remaining this month
+            </span>
+            <span className="text-slate-500 text-xs">
+              updated {new Date(quota.updatedAt).toLocaleString()}
+            </span>
+          </div>
+          <QuotaBar limit={quota.limit} remaining={quota.remaining} />
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
@@ -87,7 +104,10 @@ function LiveDataSettings(): JSX.Element {
           <div className="flex items-start gap-3 border border-slate-800 rounded-md p-3 text-slate-500">
             <input type="radio" disabled className="mt-1" />
             <span>
-              <span className="block font-medium">Flightradar24 (coming soon)</span>
+              <span className="block font-medium">
+                Flightradar24
+                <span className="ml-2 text-xs text-amber-400">Beta — coming soon</span>
+              </span>
               <span className="block text-xs">Not wired up yet.</span>
             </span>
           </div>

@@ -32,7 +32,7 @@ function Onboarding({ onDone }: { onDone: () => void }): JSX.Element {
       <div className="max-w-xl w-full border border-slate-800 rounded-lg bg-slate-900 p-6">
         {step === 'choose' && (
           <>
-            <h2 className="text-xl font-semibold mb-1">Welcome to MSFS Route Finder</h2>
+            <h2 className="text-xl font-semibold mb-1">Welcome to RoutePilot</h2>
             <p className="text-slate-400 text-sm mb-6">
               Optionally connect a live flight-data provider to see current airline/aircraft info,
               gate, position, and livery photos on routes. You can skip this and set it up later in

@@ -9,6 +9,16 @@ const DISTANCE_PRESETS: { label: string; min?: number; max?: number }[] = [
   { label: 'Long-haul (> 1500nm)', min: 1500 }
 ]
 
+const CONTINENT_NAMES: Record<string, string> = {
+  AF: 'Africa',
+  AN: 'Antarctica',
+  AS: 'Asia',
+  EU: 'Europe',
+  NA: 'North America',
+  OC: 'Oceania',
+  SA: 'South America'
+}
+
 const ANY = 'any'
 const ANY_OWNED = 'any-owned'
 
@@ -20,6 +30,8 @@ function RouteFinder(): JSX.Element {
   const [continent, setContinent] = useState('')
   const [aircraftFilter, setAircraftFilter] = useState(ANY)
   const [onlyOwnedScenery, setOnlyOwnedScenery] = useState(false)
+  const [sourceQuery, setSourceQuery] = useState('')
+  const [destQuery, setDestQuery] = useState('')
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -37,21 +49,44 @@ function RouteFinder(): JSX.Element {
       continent: continent || undefined,
       onlyOwnedAircraft,
       aircraftIcaoType,
-      onlyOwnedScenery
+      onlyOwnedScenery,
+      sourceQuery: sourceQuery || undefined,
+      destQuery: destQuery || undefined
     }
-    setLoading(true)
-    window.api.routes
-      .query(filters)
-      .then(setRoutes)
-      .finally(() => setLoading(false))
-  }, [presetIndex, continent, aircraftFilter, onlyOwnedScenery])
+
+    const timeout = setTimeout(() => {
+      setLoading(true)
+      window.api.routes
+        .query(filters)
+        .then(setRoutes)
+        .finally(() => setLoading(false))
+    }, 250)
+
+    return () => clearTimeout(timeout)
+  }, [presetIndex, continent, aircraftFilter, onlyOwnedScenery, sourceQuery, destQuery])
 
   return (
     <div>
       <h2 className="text-xl font-semibold mb-1">Find a Route</h2>
       <p className="text-slate-400 text-sm mb-6">
-        Real-world airline routes, filterable by distance, destination region, and the aircraft you own.
+        Real-world airline routes, filterable by distance, destination region, a specific
+        departure/arrival, and the aircraft you own.
       </p>
+
+      <div className="flex flex-wrap gap-3 mb-3">
+        <input
+          className="flex-1 min-w-[220px] bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm"
+          placeholder="From (airport, city, or country)"
+          value={sourceQuery}
+          onChange={(e) => setSourceQuery(e.target.value)}
+        />
+        <input
+          className="flex-1 min-w-[220px] bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm"
+          placeholder="To (airport, city, or country)"
+          value={destQuery}
+          onChange={(e) => setDestQuery(e.target.value)}
+        />
+      </div>
 
       <div className="flex flex-wrap gap-3 mb-6">
         <select
@@ -74,7 +109,7 @@ function RouteFinder(): JSX.Element {
           <option value="">Any region</option>
           {continents.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {CONTINENT_NAMES[c] ?? c}
             </option>
           ))}
         </select>
@@ -110,7 +145,8 @@ function RouteFinder(): JSX.Element {
 
       {!loading && routes.length === 0 && (
         <p className="text-slate-500 text-sm">
-          No routes match these filters yet. Try widening the distance range or adding aircraft in{' '}
+          No routes match these filters yet. Try widening the distance range, clearing the From/To
+          search, or adding aircraft in{' '}
           <Link to="/aircraft" className="text-sky-400 underline">
             My Aircraft
           </Link>
@@ -122,7 +158,11 @@ function RouteFinder(): JSX.Element {
         {routes.map((route) => (
           <li key={route.id}>
             <Link
-              to={`/routes/${route.id}`}
+              to={
+                aircraftFilter !== ANY && aircraftFilter !== ANY_OWNED
+                  ? `/routes/${route.id}?aircraftType=${encodeURIComponent(aircraftFilter)}`
+                  : `/routes/${route.id}`
+              }
               className="flex items-center justify-between border border-slate-800 rounded-md px-4 py-3 hover:border-sky-600 transition-colors"
             >
               <div>
@@ -131,8 +171,23 @@ function RouteFinder(): JSX.Element {
                   {route.matchesOwnedAircraft && (
                     <span className="ml-2 text-xs text-emerald-400">matches your fleet</span>
                   )}
-                  {route.hasDestScenery && (
-                    <span className="ml-2 text-xs text-amber-400">scenery installed</span>
+                  {(route.hasSourceScenery || route.hasDestScenery) && (
+                    <>
+                      <span
+                        className={`ml-2 text-xs ${
+                          route.hasSourceScenery ? 'text-emerald-400' : 'text-red-400'
+                        }`}
+                      >
+                        departure: {route.hasSourceScenery ? 'has scenery' : 'no scenery'}
+                      </span>
+                      <span
+                        className={`ml-2 text-xs ${
+                          route.hasDestScenery ? 'text-emerald-400' : 'text-red-400'
+                        }`}
+                      >
+                        arrival: {route.hasDestScenery ? 'has scenery' : 'no scenery'}
+                      </span>
+                    </>
                   )}
                 </p>
                 <p className="text-slate-400 text-xs">

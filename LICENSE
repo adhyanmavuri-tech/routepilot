@@ -1,0 +1,35 @@
+MIT License
+
+Copyright (c) 2026 Adhyan Mavuri
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+The bundled route/airport dataset is built from third-party sources with their
+own licenses, which apply to that data independently of the MIT license above:
+
+- OpenFlights (airports.dat, routes.dat, airlines.dat) — Open Database License
+  (ODbL). See https://openflights.org/data.php. Attribution required; this
+  repository being freely licensed and publicly available satisfies ODbL's
+  share-alike requirement for the derived dataset built from it
+  (see scripts/build-dataset.mjs).
+- OurAirports — released to the public domain. See https://ourairports.com/data/.
+- UK CAA punctuality statistics — see https://www.caa.co.uk/data-and-analysis/uk-aviation-market/flight-reliability/punctuality-statistics/
+  for current terms.

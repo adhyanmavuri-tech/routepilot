@@ -7,7 +7,7 @@ import type { SimConnectStatus } from '../shared/types'
 // Route suggestions never depend on this — SimConnect is used only to auto-log completed flights.
 // Takeoff/landing is detected from `Sim On Ground` transitions, debounced over a few consecutive
 // 1Hz samples so a bounced landing or a momentary wheel-hop during taxi doesn't create a false entry.
-const APP_NAME = 'MSFS Route Finder'
+const APP_NAME = 'RoutePilot'
 const DEFINITION_ID = 0
 const REQUEST_ID = 0
 const RECONNECT_INTERVAL_MS = 10_000

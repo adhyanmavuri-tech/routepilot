@@ -1,9 +1,10 @@
 {
-  "name": "msfs-route-finder",
+  "name": "routepilot",
   "version": "1.0.0",
   "description": "Real-world route finder and logbook companion for Microsoft Flight Simulator 2024",
   "main": "./out/main/index.js",
   "author": "Adhyan Mavuri",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",

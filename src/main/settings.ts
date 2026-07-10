@@ -1,37 +1,32 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { app } from 'electron'
 import type { AppSettings } from '../shared/types'
+import { createJsonStore } from './json-store'
 
 const DEFAULT_SETTINGS: AppSettings = {
   liveProvider: 'none',
   apiKey: '',
   communityFolderPath: '',
-  addonLinkerFolderPath: '',
+  addonLinkerAircraftFolderPath: '',
+  addonLinkerSceneryFolderPath: '',
+  orbxLibraryFolderPath: '',
   onboardingComplete: false
 }
 
-let settings: AppSettings | null = null
+// Stored as a Partial so an older settings.json missing a newer field (e.g. a field added after that
+// user's install) merges over DEFAULT_SETTINGS below rather than leaving it undefined at runtime.
+const store = createJsonStore<Partial<AppSettings>>('settings.json', {})
+export const SETTINGS_STORE_PATH = store.filePath
 
-function settingsPath(): string {
-  return path.join(app.getPath('userData'), 'settings.json')
-}
+let settings: AppSettings | null = null
 
 export function getSettings(): AppSettings {
   if (!settings) {
-    const p = settingsPath()
-    settings = fs.existsSync(p)
-      ? { ...DEFAULT_SETTINGS, ...(JSON.parse(fs.readFileSync(p, 'utf-8')) as Partial<AppSettings>) }
-      : { ...DEFAULT_SETTINGS }
+    settings = { ...DEFAULT_SETTINGS, ...store.load() }
   }
   return settings
 }
 
 export function updateSettings(input: Partial<AppSettings>): AppSettings {
-  const current = getSettings()
-  settings = { ...current, ...input }
-  const p = settingsPath()
-  fs.mkdirSync(path.dirname(p), { recursive: true })
-  fs.writeFileSync(p, JSON.stringify(settings, null, 2))
+  settings = { ...getSettings(), ...input }
+  store.save(settings)
   return settings
 }

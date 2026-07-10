@@ -36,6 +36,7 @@ export interface RouteSummary {
   distanceNm: number
   equipment: string[]
   matchesOwnedAircraft: boolean
+  hasSourceScenery: boolean
   hasDestScenery: boolean
 }
 
@@ -51,12 +52,8 @@ export interface RouteFilters {
   onlyOwnedAircraft?: boolean
   aircraftIcaoType?: string
   onlyOwnedScenery?: boolean
-}
-
-export interface AircraftPhoto {
-  imageUrl: string
-  attributionUrl: string
-  photographer: string
+  sourceQuery?: string
+  destQuery?: string
 }
 
 export interface AtisInfo {
@@ -66,13 +63,22 @@ export interface AtisInfo {
   runway: string
 }
 
+export interface AircraftPhoto {
+  imageUrl: string
+  attributionUrl: string
+  photographer: string
+  source: 'planespotters' | 'wikimedia-commons'
+}
+
 export type LiveProviderId = 'none' | 'aerodatabox' | 'flightaware'
 
 export interface AppSettings {
   liveProvider: LiveProviderId
   apiKey: string
   communityFolderPath: string
-  addonLinkerFolderPath: string
+  addonLinkerAircraftFolderPath: string
+  addonLinkerSceneryFolderPath: string
+  orbxLibraryFolderPath: string
   onboardingComplete: boolean
 }
 
@@ -84,6 +90,7 @@ export interface InstalledPackage {
   source: 'community' | 'addon-linker'
   enabled: boolean
   guessedIcao: string | null
+  detectedIcaoTypes: string[]
 }
 
 export interface LivePosition {
@@ -108,6 +115,13 @@ export interface LiveEnrichmentResult {
   provider: LiveProviderId
   flights: LiveFlightInfo[]
   error?: string
+}
+
+export interface ApiQuotaInfo {
+  provider: LiveProviderId
+  limit: number
+  remaining: number
+  updatedAt: string
 }
 
 export interface SimConnectStatus {
@@ -147,4 +161,25 @@ export interface NewLogbookEntry {
   arrivalTimeUtc: string
   auto: boolean
   notes: string | null
+}
+
+export interface ScheduledFlight {
+  id: number
+  sourceIcao: string
+  destIcao: string
+  aircraftTitle: string
+  scheduledDateUtc: string
+  notes: string | null
+  completed: boolean
+  routeId: number | null
+}
+
+export interface NewScheduledFlight {
+  sourceIcao: string
+  destIcao: string
+  aircraftTitle: string
+  scheduledDateUtc: string
+  notes: string | null
+  completed: boolean
+  routeId: number | null
 }

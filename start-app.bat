@@ -1,5 +1,5 @@
 @echo off
 cd /d "%~dp0"
-echo Starting MSFS Route Finder...
+echo Starting RoutePilot...
 call npm run dev
 pause

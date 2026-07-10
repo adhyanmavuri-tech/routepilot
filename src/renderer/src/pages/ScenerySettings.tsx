@@ -4,7 +4,9 @@ import type { AppSettings, InstalledPackage } from '../../../shared/types'
 function ScenerySettings(): JSX.Element {
   const [settings, setSettings] = useState<AppSettings | null>(null)
   const [communityFolderPath, setCommunityFolderPath] = useState('')
-  const [addonLinkerFolderPath, setAddonLinkerFolderPath] = useState('')
+  const [addonLinkerAircraftFolderPath, setAddonLinkerAircraftFolderPath] = useState('')
+  const [addonLinkerSceneryFolderPath, setAddonLinkerSceneryFolderPath] = useState('')
+  const [orbxLibraryFolderPath, setOrbxLibraryFolderPath] = useState('')
   const [detectedPath, setDetectedPath] = useState<string | null>(null)
   const [packages, setPackages] = useState<InstalledPackage[] | null>(null)
   const [scanning, setScanning] = useState(false)
@@ -14,14 +16,21 @@ function ScenerySettings(): JSX.Element {
     window.api.settings.get().then((s) => {
       setSettings(s)
       setCommunityFolderPath(s.communityFolderPath)
-      setAddonLinkerFolderPath(s.addonLinkerFolderPath)
+      setAddonLinkerAircraftFolderPath(s.addonLinkerAircraftFolderPath)
+      setAddonLinkerSceneryFolderPath(s.addonLinkerSceneryFolderPath)
+      setOrbxLibraryFolderPath(s.orbxLibraryFolderPath)
     })
     window.api.scenery.detectCommunityFolder().then(setDetectedPath)
   }, [])
 
   const handleSave = async (event: FormEvent): Promise<void> => {
     event.preventDefault()
-    const updated = await window.api.settings.update({ communityFolderPath, addonLinkerFolderPath })
+    const updated = await window.api.settings.update({
+      communityFolderPath,
+      addonLinkerAircraftFolderPath,
+      addonLinkerSceneryFolderPath,
+      orbxLibraryFolderPath
+    })
     setSettings(updated)
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
@@ -46,9 +55,10 @@ function ScenerySettings(): JSX.Element {
     <div className="max-w-2xl mx-auto">
       <h2 className="text-xl font-semibold mb-1">Scenery</h2>
       <p className="text-slate-400 text-sm mb-6">
-        Detects installed scenery from your Community folder, so Route Finder can prioritize airports
-        you already have scenery for. If you use MSFS Addons Linker, add its custom folder too, so
-        addons you own but currently have disabled still count.
+        Detects installed scenery and aircraft from your Community folder, so Route Finder can
+        prioritize airports you already have scenery for. If you use MSFS Addons Linker or Orbx
+        Central, add their library folders too, so add-ons you own but currently have disabled
+        still count.
       </p>
 
       <form onSubmit={handleSave} className="space-y-4 mb-8">
@@ -67,13 +77,37 @@ function ScenerySettings(): JSX.Element {
 
         <div>
           <label className="block text-xs text-slate-500 uppercase mb-1">
-            MSFS Addons Linker custom folder (optional)
+            Addons Linker — aircraft folder (optional)
           </label>
           <input
             className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm"
-            placeholder="e.g. D:\MSFS Addons"
-            value={addonLinkerFolderPath}
-            onChange={(e) => setAddonLinkerFolderPath(e.target.value)}
+            placeholder="e.g. D:\MSFS Addons\Aircraft"
+            value={addonLinkerAircraftFolderPath}
+            onChange={(e) => setAddonLinkerAircraftFolderPath(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs text-slate-500 uppercase mb-1">
+            Addons Linker — scenery folder (optional)
+          </label>
+          <input
+            className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm"
+            placeholder="e.g. D:\MSFS Addons\Scenery"
+            value={addonLinkerSceneryFolderPath}
+            onChange={(e) => setAddonLinkerSceneryFolderPath(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs text-slate-500 uppercase mb-1">
+            Orbx Central library folder (optional)
+          </label>
+          <input
+            className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm"
+            placeholder="e.g. C:\Orbx Central\Library"
+            value={orbxLibraryFolderPath}
+            onChange={(e) => setOrbxLibraryFolderPath(e.target.value)}
           />
         </div>
 
@@ -108,7 +142,7 @@ function ScenerySettings(): JSX.Element {
           <>
             <p className="text-slate-400 text-sm mb-3">
               Found {packages.length} package{packages.length === 1 ? '' : 's'} ({sceneryCount} scenery,{' '}
-              {matchedCount} matched to an airport code).
+              {matchedCount} matched to an airport).
             </p>
             <ul className="space-y-1 max-h-96 overflow-y-auto">
               {packages.map((pkg, index) => (

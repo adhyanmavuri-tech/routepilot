@@ -1,5 +1,6 @@
 import type { LiveProvider } from './types'
 import type { LiveFlightInfo } from '../../shared/types'
+import { setApiQuota } from '../api-quota'
 
 // AeroDataBox's "Flight Schedules by Airport" endpoint, accessed via RapidAPI. Free Basic tier is
 // 600 units/month, and the query window is capped at 12 hours by the API. This looks up scheduled
@@ -9,6 +10,13 @@ import type { LiveFlightInfo } from '../../shared/types'
 // Gate (`departure.gate`) and live position (`location.lat/lon/altitude/groundSpeed/vsiFpm`) are both
 // confirmed real fields on this endpoint too, subject to per-flight availability (gate is often unset
 // pre-departure; location only populates for currently-airborne flights).
+//
+// withCodeshared=true means a single physical flight can come back as multiple entries — e.g. a real
+// Saudia-operated 777 to JFK also appeared as "Delta Air Lines · DL 7325" with the identical aircraft
+// registration, since Delta sells seats on it under its own flight number. Verified live: the entry
+// actually operating the aircraft is marked `codeshareStatus: "IsOperator"`; every marketing-only
+// duplicate is `"IsCodeshared"`. Keeping only non-"IsCodeshared" entries avoids double-counting one
+// real flight as if two different airlines each flew their own aircraft on the route.
 const HOST = 'aerodatabox.p.rapidapi.com'
 
 interface AeroDataBoxFlight {
@@ -17,6 +25,7 @@ interface AeroDataBoxFlight {
   airline?: { name?: string }
   departure?: { gate?: string }
   arrival?: { airport?: { icao?: string } }
+  codeshareStatus?: string
   location?: {
     lat?: number
     lon?: number
@@ -48,6 +57,15 @@ export const aeroDataBoxProvider: LiveProvider = {
       }
     })
 
+    // RapidAPI reports the monthly quota directly on every response (verified against a real free
+    // key) — far more reliable than counting calls ourselves, since it stays correct even if quota
+    // was used outside this app.
+    const limitHeader = res.headers.get('x-ratelimit-api-units-limit')
+    const remainingHeader = res.headers.get('x-ratelimit-api-units-remaining')
+    if (limitHeader && remainingHeader) {
+      setApiQuota('aerodatabox', Number(limitHeader), Number(remainingHeader))
+    }
+
     if (!res.ok) {
       const body = await res.text().catch(() => '')
       throw new Error(`AeroDataBox request failed: ${res.status} ${res.statusText} ${body.slice(0, 200)}`)
@@ -60,6 +78,7 @@ export const aeroDataBoxProvider: LiveProvider = {
     for (const flight of flights) {
       if (flight.arrival?.airport?.icao !== destIcao) continue
       if (!flight.aircraft?.model || !flight.airline?.name) continue
+      if (flight.codeshareStatus === 'IsCodeshared') continue
 
       const loc = flight.location
       const hasPosition = loc?.lat != null && loc?.lon != null

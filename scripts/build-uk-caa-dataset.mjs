@@ -80,7 +80,7 @@ async function fetchCsv(url, cacheName) {
     return fs.readFileSync(cachePath, 'utf-8')
   }
   console.log(`Downloading ${cacheName} from ${url}`)
-  const res = await fetch(url, { headers: { 'User-Agent': 'msfs-route-finder-dev/0.1' } })
+  const res = await fetch(url, { headers: { 'User-Agent': 'routepilot-dev/0.1' } })
   if (!res.ok) throw new Error(`Failed to fetch ${url}: ${res.status}`)
   const text = await res.text()
   fs.mkdirSync(CACHE_DIR, { recursive: true })

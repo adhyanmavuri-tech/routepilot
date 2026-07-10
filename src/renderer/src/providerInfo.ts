@@ -20,8 +20,9 @@ export const LIVE_PROVIDERS: ProviderInfo[] = [
       'Go to rapidapi.com and create a free account',
       'Search for "AeroDataBox" in the API marketplace',
       'Open the Pricing tab and subscribe to the Basic ($0/mo) plan — no payment method needed',
-      "Open any endpoint's \"Code Snippets\" panel and copy your X-RapidAPI-Key value",
-      'Paste it below and save'
+      'In the left column, open the Flight APIs dropdown and click any endpoint in the list',
+      'On that page, look at the code snippet on the right — it has 3 "--header" lines. Copy just the value after "x-rapidapi-key:" on the 3rd one (the long string inside the quotes)',
+      'Paste the copied value below and save'
     ],
     signupUrl: 'https://rapidapi.com/aedbx-aedbx/api/aerodatabox'
   },
